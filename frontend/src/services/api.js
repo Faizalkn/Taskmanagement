@@ -1,8 +1,11 @@
+
 import axios from "axios";
 
 const API = axios.create({
-    baseURL: "http://localhost:5000/api"
+    baseURL: `${import.meta.env.VITE_API_URL}/api`,
+    withCredentials: true
 });
+
 API.interceptors.request.use((config) => {
     const token = localStorage.getItem("accessToken");
 
@@ -12,4 +15,5 @@ API.interceptors.request.use((config) => {
 
     return config;
 });
+
 export default API;
