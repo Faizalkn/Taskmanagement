@@ -6,92 +6,97 @@ const Session = require("../models/sessionModel");
 
 const loginpostdata = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-  if (!email || !password) {
-    const error = new Error("Email and password is required");
-    error.statusCode = 400;
-    throw error;
-  }
+    const { email, password } = req.body || {};
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
+      const error = new Error("Email and password is required");
+      error.statusCode = 400;
+      throw error;
+    }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const account = await userModel.findOne({
-    email: normalizedEmail,
-  });
+    const normalizedEmail = email.trim().toLowerCase();
+    const account = await userModel.findOne({
+      email: normalizedEmail,
+    });
 
-  if (!account) {
-    const error = new Error("Invalid credentials");
-    error.statusCode = 401;
-    throw error;
-  }
+    if (!account) {
+      const error = new Error("Invalid credentials");
+      error.statusCode = 401;
+      throw error;
+    }
 
-  const ismatch = await bcrypt.compare(password, account.password);
-  if (!ismatch) {
-    const error = new Error("Invalid credentials");
-    error.statusCode = 401;
-    throw error;
-  }
-  // Generate session ID
-  const sessionId = crypto.randomUUID();
+    const ismatch = await bcrypt.compare(password, account.password);
+    if (!ismatch) {
+      const error = new Error("Invalid credentials");
+      error.statusCode = 401;
+      throw error;
+    }
+    // Generate session ID
+    const sessionId = crypto.randomUUID();
 
-  // Access token
-  const accessToken = jwt.sign(
-    {
-      userId: account._id,
-      role: account.role,
-      tokenType: "access",
-    },
-    process.env.ACCESS_TOKEN_SECRET,
-    { expiresIn: "15m" },
-  );
+    // Access token
+    const accessToken = jwt.sign(
+      {
+        userId: account._id,
+        role: account.role,
+        tokenType: "access",
+      },
+      process.env.ACCESS_TOKEN_SECRET,
+      { expiresIn: "15m" },
+    );
 
-  //Refresh token
-  const refreshToken = jwt.sign(
-    {
+    //Refresh token
+    const refreshToken = jwt.sign(
+      {
+        userId: account._id,
+        role: account.role,
+        sessionId,
+        tokenType: "refresh",
+      },
+      process.env.REFRESH_TOKEN_SECRET,
+      { expiresIn: "7d" },
+    );
+
+    //hashrefresh token
+    const refreshTokenHash = crypto
+      .createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
+
+    // Store session
+    await Session.create({
       userId: account._id,
       role: account.role,
       sessionId,
-      tokenType: "refresh",
-    },
-    process.env.REFRESH_TOKEN_SECRET,
-    { expiresIn: "7d" },
-  );
+      refreshTokenHash,
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
 
-  //hashrefresh token
-  const refreshTokenHash = crypto
-    .createHash("sha256")
-    .update(refreshToken)
-    .digest("hex");
+    // Store cookie
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/",
+    });
 
-  // Store session
-  await Session.create({
-    userId: account._id,
-    role: account.role,
-    sessionId,
-    refreshTokenHash,
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-  });
-
-  // Store cookie
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: "/",
-  });
-
-  // Send access token to React
-  return res.status(200).json({
-    success: true,
-    message: "Login successful",
-    accessToken,
-    user: {
-      id: account._id,
-      name: account.name,
-      email: account.email,
-      role: account.role,
-    },
-  });
+    // Send access token to React
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      accessToken,
+      user: {
+        id: account._id,
+        name: account.name,
+        email: account.email,
+        role: account.role,
+      },
+    });
   } catch (error) {
     next(error);
   }
@@ -148,9 +153,11 @@ const Refresh = async (req, res, next) => {
       .digest("hex");
 
     // 7. Generate new access token
+    const role = session.role || decoded.role || "USER";
     const newAccessToken = jwt.sign(
       {
         userId: decoded.userId,
+        role,
         tokenType: "access",
       },
       process.env.ACCESS_TOKEN_SECRET,
@@ -161,13 +168,13 @@ const Refresh = async (req, res, next) => {
     const newRefreshToken = jwt.sign(
       {
         userId: decoded.userId,
+        role,
         sessionId: decoded.sessionId,
         tokenType: "refresh",
       },
       process.env.REFRESH_TOKEN_SECRET,
       { expiresIn: "7d" },
     );
-
     // 9. Hash new refresh token
     const newRefreshTokenHash = crypto
       .createHash("sha256")
@@ -217,6 +224,7 @@ const Refresh = async (req, res, next) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/",
     });
 
     // 13. Send new access token
@@ -271,6 +279,7 @@ const Logout = async (req, res, next) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
+      path: "/",
     });
 
     // 6. Send response
@@ -281,4 +290,4 @@ const Logout = async (req, res, next) => {
     next(err);
   }
 };
-module.exports = { loginpostdata ,Refresh ,Logout };
+module.exports = { loginpostdata, Refresh, Logout };

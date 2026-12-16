@@ -92,8 +92,9 @@ variables required by your backend configuration. For example:
 
 ``` env
 PORT=5001
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+CONNECTION_STRING=your_mongodb_connection_string
+ACCESS_TOKEN_SECRET=your_access_token_secret
+REFRESH_TOKEN_SECRET=your_refresh_token_secret
 ```
 
 > Make sure the variable names match those used in your backend code.

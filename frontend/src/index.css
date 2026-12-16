@@ -956,7 +956,7 @@ body {
 
 .sidebar-section {
   margin: 0;
-  padding: 14px 12px 6px;
+  padding: 10px 12px 6px;
 }
 
 .sidebar-section h3 {
@@ -979,6 +979,7 @@ body {
 }
 
 .sidebar-lists {
+  margin: 0;
   padding-top: 8px;
 }
 
@@ -1324,12 +1325,22 @@ body {
 }
 
 .mini-calendar {
-  height: 210px;
-  padding-top: 10px;
+  height: auto;
+  min-height: 228px;
+  margin-bottom: 12px;
+  padding: 14px 8px 16px;
 }
 
 .calendar-grid {
-  row-gap: 7px;
+  row-gap: 10px;
+}
+
+.calendar-header {
+  margin-bottom: 12px;
+}
+
+.calendar-weekdays {
+  margin-bottom: 8px;
 }
 
 .sidebar-row b {

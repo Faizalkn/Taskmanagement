@@ -12,6 +12,11 @@ const sessionSchema = new mongoose.Schema(
             ref: "User",
             required: true
         },
+        role: {
+            type: String,
+            enum: ["USER"],
+            default: "USER"
+        },
 
         refreshTokenHash: {
             type: String,

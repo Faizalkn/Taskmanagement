@@ -17,8 +17,8 @@ function Home() {
   const [taskStatus, setTaskStatus] = useState("Pending");
   const [taskCategory, setTaskCategory] = useState("Daily Routine");
 
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [currentMonth, setCurrentMonth] = useState(() => new Date());
 
   const [selectedColor, setSelectedColor] = useState("mint");
   const [repeatEnabled, setRepeatEnabled] = useState(false);
@@ -320,14 +320,26 @@ function Home() {
           <div className="mini-calendar">
 
             <div className="calendar-header">
-              <button onClick={() => changeMonth(-1)}>‹</button>
+              <button
+                type="button"
+                aria-label="Previous month"
+                onClick={() => changeMonth(-1)}
+              >
+                ‹
+              </button>
               <strong>
                 {currentMonth.toLocaleDateString("en-US", {
                   month: "long",
                   year: "numeric"
                 })}
               </strong>
-              <button onClick={() => changeMonth(1)}>›</button>
+              <button
+                type="button"
+                aria-label="Next month"
+                onClick={() => changeMonth(1)}
+              >
+                ›
+              </button>
             </div>
 
             <div className="calendar-weekdays">
