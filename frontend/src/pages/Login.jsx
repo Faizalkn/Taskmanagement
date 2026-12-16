@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../services/api";
 import AuthLayout from "../components/AuthLayout";
+import { toast } from "react-toastify";
 
 function Login() {
     const navigate = useNavigate();
@@ -11,7 +12,6 @@ function Login() {
         password: ""
     });
 
-    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
@@ -23,7 +23,6 @@ function Login() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError("");
         setLoading(true);
 
         try {
@@ -36,11 +35,10 @@ function Login() {
             }
 
             localStorage.setItem("accessToken", token);
+            toast.success("Welcome back!");
             navigate("/home");
         } catch (err) {
-            setError(
-                err.response?.data?.message || err.message || "Login failed"
-            );
+            toast.error(err.response?.data?.message || err.message || "Login failed");
         } finally {
             setLoading(false);
         }
@@ -69,8 +67,6 @@ function Login() {
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    {error && <p className="error-message">{error}</p>}
-
                     <input
                         type="email"
                         name="email"

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../services/api";
 import AuthLayout from "../components/AuthLayout";
+import { toast } from "react-toastify";
 
 function Register() {
   const navigate = useNavigate();
@@ -12,7 +13,6 @@ function Register() {
     password: "",
   });
 
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -24,14 +24,14 @@ function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
 
     try {
       await API.post("/reg", formData);
+      toast.success("Your account has been created.");
       navigate("/login");
     } catch (err) {
-      setError(err.response?.data?.message || "Registration failed");
+      toast.error(err.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -60,8 +60,6 @@ function Register() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {error && <p className="error-message">{error}</p>}
-
           <input
             type="text"
             name="name"

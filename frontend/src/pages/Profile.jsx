@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import API from "../services/api";
 import ThemeToggle from "../components/ThemeToggle";
+import { toast } from "react-toastify";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -15,7 +16,6 @@ function Profile() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef("");
 
@@ -32,9 +32,9 @@ function Profile() {
       })
       .catch((error) => {
         if (isMounted) {
-          setErrorMessage(
-            error.response?.data?.message || "Could not load your profile.",
-          );
+          const message = error.response?.data?.message || "Could not load your profile.";
+          setErrorMessage(message);
+          toast.error(message);
         }
       })
       .finally(() => {
@@ -62,16 +62,14 @@ function Profile() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    setErrorMessage("");
-    setSuccessMessage("");
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setErrorMessage("Choose a JPG, PNG, or WebP image.");
+      toast.error("Choose a JPG, PNG, or WebP image.");
       event.target.value = "";
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setErrorMessage("Profile images must be 5 MB or smaller.");
+      toast.error("Profile images must be 5 MB or smaller.");
       event.target.value = "";
       return;
     }
@@ -86,8 +84,6 @@ function Profile() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setErrorMessage("");
-    setSuccessMessage("");
     setIsSaving(true);
 
     const profileData = new FormData();
@@ -105,11 +101,9 @@ function Profile() {
       setPreviewUrl("");
       setImageFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-      setSuccessMessage("Your profile has been updated.");
+      toast.success("Your profile has been updated.");
     } catch (error) {
-      setErrorMessage(
-        error.response?.data?.message || "Could not update your profile.",
-      );
+      toast.error(error.response?.data?.message || "Could not update your profile.");
     } finally {
       setIsSaving(false);
     }
@@ -145,9 +139,6 @@ function Profile() {
           <p className="profile-message profile-error" role="alert">{errorMessage}</p>
         ) : (
           <form className="profile-form" onSubmit={handleSubmit}>
-            {errorMessage && <p className="profile-message profile-error" role="alert">{errorMessage}</p>}
-            {successMessage && <p className="profile-message profile-success" role="status">{successMessage}</p>}
-
             <div className="profile-photo-row">
               <div className="profile-photo-preview">
                 {displayedImageUrl ? (

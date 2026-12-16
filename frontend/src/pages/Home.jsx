@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import ThemeToggle from "../components/ThemeToggle";
 import useTheme from "../context/useTheme";
+import { toast } from "react-toastify";
 
 function Home() {
   const navigate = useNavigate();
@@ -33,9 +34,6 @@ function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedTaskView, setSelectedTaskView] = useState("My Tasks");
-
-  const [taskError, setTaskError] = useState("");
-  const [taskNotice, setTaskNotice] = useState("");
 
   const colors = [
     "mint", "purple", "pink", "powder", "yellow", "green",
@@ -67,7 +65,7 @@ function Home() {
 
         setProfile(profileResponse.data.user);
       } catch (error) {
-        setTaskError(error.response?.data?.message || "Could not load data.");
+        toast.error(error.response?.data?.message || "Could not load your tasks.");
       } finally {
         setLoading(false);
       }
@@ -119,8 +117,6 @@ function Home() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setTaskError("");
-    setTaskNotice("");
 
     const taskData = {
       title: taskName.trim(),
@@ -147,11 +143,11 @@ function Home() {
           : [savedTask, ...prev]
       );
 
-      setTaskNotice(editingTaskId ? "Task updated." : "Task created.");
+      toast.success(editingTaskId ? "Task updated." : "Task created.");
       resetForm();
       setIsTaskFormOpen(false);
     } catch (error) {
-      setTaskError(error.response?.data?.message || "Could not save task.");
+      toast.error(error.response?.data?.message || "Could not save task.");
     } finally {
       setSaving(false);
     }
@@ -169,8 +165,6 @@ function Home() {
     setRepeatEnabled(Boolean(task.repeat && task.repeat !== "None"));
     setSelectedRepeat(task.repeat || "Daily");
     setIsTaskFormOpen(true);
-    setTaskError("");
-    setTaskNotice("");
     document.querySelector(".task-workspace")?.scrollTo(0, 0);
   };
 
@@ -187,9 +181,9 @@ function Home() {
 
       if (editingTaskId === task._id) resetForm();
 
-      setTaskNotice("Task deleted.");
+      toast.success("Task deleted.");
     } catch (error) {
-      setTaskError(error.response?.data?.message || "Could not delete task.");
+      toast.error(error.response?.data?.message || "Could not delete task.");
     }
   };
 
@@ -207,9 +201,8 @@ function Home() {
         )
       );
 
-      setTaskNotice("Task status updated.");
     } catch (error) {
-      setTaskError(error.response?.data?.message || "Could not update status.");
+      toast.error(error.response?.data?.message || "Could not update status.");
     }
   };
 
@@ -255,8 +248,6 @@ function Home() {
   const openTaskView = (view) => {
     setSelectedTaskView(view);
     setIsTaskFormOpen(false);
-    setTaskError("");
-    setTaskNotice("");
   };
 
   const openNewTaskForm = () => {
@@ -277,8 +268,9 @@ function Home() {
   const handleLogout = async () => {
     try {
       await API.post("/logout");
+      toast.success("You have been logged out.");
     } catch (error) {
-      console.error(error);
+      toast.error(error.response?.data?.message || "Could not log out cleanly.");
     }
 
     localStorage.removeItem("accessToken");
@@ -427,10 +419,6 @@ function Home() {
           {/* Task Form */}
           {isTaskFormOpen && (
             <form className="new-task-form" onSubmit={handleSubmit}>
-
-              {taskError && <p className="task-feedback task-feedback-error">{taskError}</p>}
-              {taskNotice && <p className="task-feedback task-feedback-success">{taskNotice}</p>}
-
               <input
                 className="task-name-input"
                 placeholder="Name your new task"
