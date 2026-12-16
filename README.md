@@ -6,8 +6,7 @@ interface, and profile functionality.
 
 ## Live Demo
 
--   **Frontend:** https://taskmanagement-frontend-4c04.onrender.com
--   **Backend:** https://taskmanagement-backend-cwco.onrender.com
+-   **URL:** https://taskmanagement-frontend-4c04.onrender.com
 
 > The frontend and backend are deployed separately on Render. The
 > backend URL is an API service, while the frontend URL opens the
