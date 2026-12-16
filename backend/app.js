@@ -16,7 +16,7 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 app.use(cors({
     origin: [
         "http://localhost:5173",
-        "https://your-frontend.onrender.com"
+        "https://taskmanagement-frontend-4c04.onrender.com/login"
     ],
     credentials: true
 }));
