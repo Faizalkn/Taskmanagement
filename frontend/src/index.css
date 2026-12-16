@@ -3110,11 +3110,108 @@ select {
     width: 100%;
     min-width: 0;
     min-height: 0;
-    max-height: 52px;
-    flex-flow: row nowrap;
+    max-height: none;
+    flex-flow: row wrap;
     align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
+    align-content: flex-start;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow: visible;
+    background: #ffffff;
+    border-bottom: 1px solid #eceef2;
+  }
+
+  .task-sidebar .listify-brand {
+    display: flex;
+    order: 0;
+    flex: 1 1 calc(100% - 105px);
+    min-width: 110px;
+    height: 36px;
+    margin: 0;
+    color: #202630;
+    font-size: 18px;
+  }
+
+  .task-sidebar .listify-mark {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .task-sidebar .mini-calendar,
+  .task-sidebar .sidebar-section h3 {
+    display: none;
+  }
+
+  .task-sidebar .sidebar-section,
+  .task-sidebar .sidebar-lists {
+    display: contents;
+  }
+
+  .task-sidebar .sidebar-new-task-button {
+    order: 1;
+    width: auto;
+    min-height: 36px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .task-sidebar .sidebar-nav-item {
+    width: auto;
+    height: 34px;
+    min-height: 34px;
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 0 10px;
+    border: 1px solid #e8edf4;
+    border-radius: 8px;
+    background: #f7f9fc;
+    color: #46536b;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .task-sidebar .sidebar-nav-item:hover,
+  .task-sidebar .sidebar-nav-item.active {
+    border-color: #d7e7fb;
+    background: #edf5ff;
+    color: #1877e8;
+  }
+
+  .task-sidebar .sidebar-my-tasks {
+    order: 2;
+    margin: 0;
+  }
+
+  .task-sidebar .sidebar-section:not(.sidebar-lists) .sidebar-nav-item {
+    order: 3;
+  }
+
+  .task-sidebar .sidebar-lists .sidebar-nav-item {
+    order: 4;
+  }
+
+  .task-sidebar .sidebar-row b {
+    min-width: 20px;
+    padding: 2px 5px;
+    border-radius: 10px;
+    background: #e8eef7;
+    color: #607087;
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .task-page.dark-mode .task-sidebar .listify-brand {
+    color: #e5eaf2;
+  }
+
+  .task-page.dark-mode .task-sidebar .sidebar-nav-item {
+    border-color: #344154;
+    background: #1d2838;
+    color: #cbd5e1;
   }
 
   .task-workspace {
