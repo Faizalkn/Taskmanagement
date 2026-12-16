@@ -3523,7 +3523,7 @@ html[data-theme="dark"] .not-found-page {
 html,
 body,
 #root {
-  min-width: 320px;
+  min-width: 0;
   min-height: 100%;
 }
 
@@ -3623,12 +3623,46 @@ select {
   }
 
   .task-window {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: auto;
     min-height: 100dvh;
   }
 
+  .task-sidebar {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: 52px;
+    flex-flow: row nowrap;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
   .task-workspace {
+    width: 100%;
+    min-width: 0;
     min-height: calc(100dvh - 50px);
+    overflow: visible;
+  }
+
+  .tasks-dashboard,
+  .task-list,
+  .task-card,
+  .task-card-main {
+    min-width: 0;
+  }
+
+  .task-card {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .task-card-title-row h3 {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .task-topbar {
@@ -3881,15 +3915,22 @@ select {
   }
 
   .task-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
   }
 
-  .task-status-pill,
-  .task-action-button {
+  .task-status-pill {
+    grid-column: 1 / -1;
     width: 100%;
   }
 
   .task-status-pill select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .task-action-button {
     width: 100%;
   }
 
