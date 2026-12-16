@@ -50,6 +50,7 @@ function Home() {
     : "";
 
   // Fetch tasks and profile
+  
   useEffect(() => {
     const fetchData = async () => {
       try {
