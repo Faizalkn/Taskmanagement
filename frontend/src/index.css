@@ -3732,8 +3732,15 @@ select {
     height: 32px;
   }
 
+  .navbar nav {
+    gap: 7px;
+  }
+
   .navbar nav a {
-    display: none;
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .theme-toggle-nav {

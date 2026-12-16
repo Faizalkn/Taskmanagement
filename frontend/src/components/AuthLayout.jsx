@@ -15,8 +15,8 @@ function AuthLayout({ children }) {
                 </Link>
 
                 <nav>
-                    <a href="/about">About us</a>
-                    <a href="/contact">Contacts</a>
+                    <Link to="/about">About us</Link>
+                    <Link to="/contact">Contacts</Link>
                     <ThemeToggle className="theme-toggle-nav" />
                 </nav>
             </header>
